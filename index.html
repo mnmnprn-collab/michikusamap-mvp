@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature Palette - デモ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(120deg, #e0f2f1 0%, #f1f8e9 100%); }
+        .card { background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen pb-20">
+
+    <!-- ヘッダー -->
+    <header class="bg-white p-4 shadow-md sticky top-0 z-10">
+        <h1 class="text-2xl font-bold text-green-700 text-center">Nature Palette 🌿</h1>
+        <div class="mt-2">
+            <input type="text" id="searchInput" oninput="renderGallery()" placeholder="タグで検索 (例: 青, 花)" class="w-full p-2 border rounded-full text-sm outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+    </header>
+
+    <main class="p-4 max-w-md mx-auto">
+        
+        <!-- 投稿フォーム -->
+        <div class="card p-4 mb-6">
+            <h2 class="font-bold mb-2 text-gray-700">新しい発見を記録</h2>
+            <input type="file" id="imageInput" accept="image/*" class="mb-2 text-sm text-gray-500 w-full">
+            <div id="aiStatus" class="text-xs text-blue-600 mb-2 hidden">AIが解析中...</div>
+            
+            <input type="text" id="nameInput" placeholder="名前 (AIが自動入力します)" class="w-full p-2 mb-2 border rounded text-sm">
+            <textarea id="memoInput" placeholder="メモを残す..." class="w-full p-2 mb-2 border rounded text-sm"></textarea>
+            <input type="text" id="tagInput" placeholder="ハッシュタグ (例: #花 #青)" class="w-full p-2 mb-4 border rounded text-sm text-blue-500">
+            
+            <button onclick="addCollection()" class="w-full bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700 transition">
+                コレクションに追加
+            </button>
+        </div>
+
+        <!-- ギャラリー -->
+        <div id="gallery" class="grid grid-cols-1 gap-4">
+            <!-- ここに投稿が追加されます -->
+        </div>
+    </main>
+
+    <!-- ナビゲーションバー（風） -->
+    <nav class="fixed bottom-0 w-full bg-white border-t p-3 flex justify-around text-xs text-gray-500">
+        <div class="text-center text-green-600">🏠<br>ホーム</div>
+        <div class="text-center">📷<br>カメラ</div>
+        <div class="text-center">🎙️<br>録音</div>
+        <div class="text-center">🎨<br>資料庫</div>
+    </nav>
+
+    <script>
+        // サンプルデータ
+        let collections = [
+            { id: 1, name: "アジサイ", memo: "雨上がりに見つけた。綺麗な紫色。", tags: "#花 #紫 #梅雨", img: "https://images.unsplash.com/photo-1501066927591-314112b5888e?auto=format&fit=crop&w=200&q=80" },
+            { id: 2, name: "シジュウカラ", memo: "ツピツピと鳴いていた。", tags: "#鳥 #白 #鳴き声", img: "https://images.unsplash.com/photo-1552728089-57bdde30eba3?auto=format&fit=crop&w=200&q=80" }
+        ];
+
+        // 画像選択時のAIシミュレーション
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const status = document.getElementById('aiStatus');
+            status.classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('nameInput').value = "ヒマワリ（推測）";
+                document.getElementById('tagInput').value = "#花 #黄色 #夏";
+                status.innerText = "✨ AIによる解析が完了しました";
+            }, 1500);
+        });
+
+        // ギャラリーの表示
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const searchText = document.getElementById('searchInput').value;
+            gallery.innerHTML = '';
+
+            const filtered = collections.filter(item => 
+                item.tags.includes(searchText) || item.name.includes(searchText)
+            );
+
+            filtered.reverse().forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'card overflow-hidden';
+                div.innerHTML = `
+                    <img src="${item.img}" class="w-full h-40 object-cover">
+                    <div class="p-3">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-bold text-lg">${item.name}</h3>
+                            <span class="text-xs text-gray-400">2023/10/24</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${item.memo}</p>
+                        <div class="text-sm text-blue-500 mt-2">${item.tags}</div>
+                    </div>
+                `;
+                gallery.appendChild(div);
+            });
+        }
+
+        // コレクション追加
+        function addCollection() {
+            const name = document.getElementById('nameInput').value;
+            const memo = document.getElementById('memoInput').value;
+            const tags = document.getElementById('tagInput').value;
+            
+            if(!name) return alert("名前を入力してください");
+
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                memo: memo,
+                tags: tags,
+                img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=200&q=80" // ダミー画像
+            };
+
+            collections.push(newItem);
+            renderGallery();
+
+            // フォームのリセット
+            document.getElementById('nameInput').value = '';
+            document.getElementById('memoInput').value = '';
+            document.getElementById('tagInput').value = '';
+            document.getElementById('aiStatus').classList.add('hidden');
+        }
+
+        // 初期表示
+        renderGallery();
+    </script>
+</body>
+</html>
